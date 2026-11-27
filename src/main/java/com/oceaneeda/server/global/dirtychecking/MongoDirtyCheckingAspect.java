@@ -3,6 +3,7 @@ package com.oceaneeda.server.global.dirtychecking;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.annotation.AfterReturning;
+import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.context.ApplicationContext;
@@ -46,6 +47,13 @@ public class MongoDirtyCheckingAspect {
         }
 
         persistenceContext.clear(); // 스냅샷 초기화
+    }
+
+    // 예외로 끝난 경우 저장하지 않고 스냅샷만 비운다
+    @AfterThrowing("@annotation(org.springframework.transaction.annotation.Transactional) || " +
+            "@within(org.springframework.transaction.annotation.Transactional)")
+    public void discardSnapshot() {
+        persistenceContext.clear();
     }
 
     // 엔티티 타입에 맞는 저장소를 찾아 엔티티를 저장하는 메서드

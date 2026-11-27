@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,7 +17,8 @@ import java.util.Optional;
 @Component
 public class MongoPersistenceContext {
     private final ObjectMapper objectMapper;
-    private final Map<Object, Object> entitySnapshot = new HashMap<>();
+    // 싱글톤 빈이므로 요청(스레드)마다 스냅샷을 분리한다. 공유 HashMap은 동시 요청 시 깨지고 계속 커진다.
+    private final ThreadLocal<Map<Object, Object>> entitySnapshot = ThreadLocal.withInitial(HashMap::new);
 
     @Autowired
     public MongoPersistenceContext(ObjectMapper objectMapper) {
@@ -42,7 +44,7 @@ public class MongoPersistenceContext {
         }
 
         try {
-            entitySnapshot.put(entity, cloneEntity(entity));
+            entitySnapshot.get().put(entity, cloneEntity(entity));
         } catch (Exception e) {
             log.warn("엔티티 복제 중 오류 발생, 이 엔티티는 더티 체킹에서 제외됨: {}, 오류: {}",
                     entity.getClass().getName(), e.getMessage());
@@ -50,7 +52,7 @@ public class MongoPersistenceContext {
     }
 
     public boolean isDirty(Object entity) {
-        Object original = entitySnapshot.get(entity);
+        Object original = entitySnapshot.get().get(entity);
         if (original == null) {
             return false;
         }
@@ -67,7 +69,7 @@ public class MongoPersistenceContext {
     }
 
     public void clear() {
-        entitySnapshot.clear();
+        entitySnapshot.remove();
     }
 
     private Object cloneEntity(Object entity) {
@@ -80,6 +82,6 @@ public class MongoPersistenceContext {
     }
 
     public Iterable<Object> getAllEntities() {
-        return entitySnapshot.keySet();
+        return new ArrayList<>(entitySnapshot.get().keySet());
     }
 }
