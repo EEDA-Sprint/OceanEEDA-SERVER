@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"grep -rniE \\\"cors|allowedOrigin\\\" src/main/java | head; cat src/main/java/com/oceaneeda/server/global/config/GraphQlConfig.java | head -60; vercel whoami 2>&1 | tail -2; railway whoami 2>&...",
+  "error": "Exit code 1\nsrc/main/java/com/oceaneeda/server/global/config/InterceptorConfig.java:5:import org.springframework.web.servlet.config.annotation.CorsRegistry;\nsrc/main/java/com/oceaneeda/server/global/config/InterceptorConfig.java:21:    public void addCorsMappings(CorsRegistry registry) {\nsrc/main/java/com/oceaneeda/server/global/config/InterceptorConfig.java:24:                .allowedOrigins(\npackage com.oceaneeda.server.global.config;\n\nimport graphql.scalars.ExtendedScalars;\nimport org.springf...",
+  "timestamp": "2026-11-27T06:26:10.693Z",
+  "retry_count": 1
+}

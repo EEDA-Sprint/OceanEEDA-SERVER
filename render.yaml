@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: oceaneeda-server
+    runtime: docker
+    plan: free
+    region: singapore
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "8080"
+      # ponytail: free plan 512MB RAM
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=75 -XX:+UseSerialGC
+      - key: DB_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TIME
+        value: "3600000"
+      - key: REFRESH_TIME
+        value: "1209600000"
